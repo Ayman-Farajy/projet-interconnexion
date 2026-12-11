@@ -1,6 +1,12 @@
+# Projet Interconnexion - Groupe R2 - AS 4
+# Étape 1 : AS 4 (opérateur) + Entreprise 4 (site principal) + Particulier C4
+# Plage de l'AS : 120.0.64.0/20
+
 name: projet
+
 topology:
   nodes:
+    # ================= AS 4 : cœur opérateur (OSPF area 0) =================
     r1:
       kind: linux
       image: frrouting/frr:latest
@@ -8,6 +14,7 @@ topology:
         - configs/r1:/etc/frr
       exec:
         - vtysh -b
+
     r2:
       kind: linux
       image: frrouting/frr:latest
@@ -15,6 +22,7 @@ topology:
         - configs/r2:/etc/frr
       exec:
         - vtysh -b
+
     r3:
       kind: linux
       image: frrouting/frr:latest
@@ -22,6 +30,90 @@ topology:
         - configs/r3:/etc/frr
       exec:
         - vtysh -b
+
+    # Serveur DNS du FAI (relié à r1)
+    isp-dns:
+      kind: linux
+      image: wbitt/network-multitool:latest
+      binds:
+        - scripts/isp-dns.sh:/init.sh:ro
+        - services/isp-dns-dnsmasq.conf:/etc/dnsmasq-as4.conf:ro
+      exec:
+        - sh /init.sh
+
+    # ================= Entreprise 4 : site principal =================
+    # Routeur de bordure (CPE) : route par défaut vers r2 + NAT
+    ent-r1:
+      kind: linux
+      image: frrouting/frr:latest
+      binds:
+        - configs/ent-r1:/etc/frr
+        - scripts/ent-r1.sh:/init.sh:ro
+      exec:
+        - vtysh -b
+        - sh /init.sh
+
+    # Switch du LAN (bridge Linux dans un conteneur)
+    ent-sw:
+      kind: linux
+      image: wbitt/network-multitool:latest
+      binds:
+        - scripts/ent-sw.sh:/init.sh:ro
+      exec:
+        - sh /init.sh
+
+    ent-srv:
+      kind: linux
+      image: wbitt/network-multitool:latest
+      binds:
+        - scripts/ent-srv.sh:/init.sh:ro
+      exec:
+        - sh /init.sh
+
+    ent-pc1:
+      kind: linux
+      image: wbitt/network-multitool:latest
+      binds:
+        - scripts/ent-pc1.sh:/init.sh:ro
+      exec:
+        - sh /init.sh
+
+    # ================= Particulier C4 (box-like, sans configuration) =================
+    # Box : route par défaut vers r3 + NAT + serveur DHCP
+    box-c4:
+      kind: linux
+      image: frrouting/frr:latest
+      binds:
+        - configs/box-c4:/etc/frr
+        - scripts/box-c4.sh:/init.sh:ro
+        - services/box-c4-dnsmasq.conf:/etc/dnsmasq-box.conf:ro
+      exec:
+        - vtysh -b
+        - sh /init.sh
+
+    # PC du particulier : obtient son IP par DHCP
+    pc-c4:
+      kind: linux
+      image: wbitt/network-multitool:latest
+      binds:
+        - scripts/pc-c4.sh:/init.sh:ro
+      exec:
+        - sh /init.sh
+
   links:
-    - endpoints: [ "r1:eth1", "r2:eth1" ]
-    - endpoints: [ "r3:eth1", "r2:eth2" ]
+    # Cœur AS 4 (triangle)
+    - endpoints: ["r1:eth1", "r2:eth1"]        # 120.0.64.0/30
+    - endpoints: ["r2:eth2", "r3:eth1"]        # 120.0.64.4/30
+    - endpoints: ["r3:eth2", "r1:eth2"]        # 120.0.64.8/30
+    # Services opérateur
+    - endpoints: ["r1:eth3", "isp-dns:eth1"]   # 120.0.64.12/30
+    # Accès entreprise (WAN)
+    - endpoints: ["r2:eth3", "ent-r1:eth1"]    # 120.0.65.0/30
+    # LAN entreprise 192.168.10.0/24
+    - endpoints: ["ent-r1:eth2", "ent-sw:eth1"]
+    - endpoints: ["ent-sw:eth2", "ent-srv:eth1"]
+    - endpoints: ["ent-sw:eth3", "ent-pc1:eth1"]
+    # Accès particulier C4 (WAN)
+    - endpoints: ["r3:eth3", "box-c4:eth1"]    # 120.0.67.0/30
+    # LAN domicile 192.168.20.0/24
+    - endpoints: ["box-c4:eth2", "pc-c4:eth1"]
