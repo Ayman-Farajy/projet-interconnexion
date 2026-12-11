@@ -7,29 +7,84 @@
   "networkNodeAnnotations": [],
   "nodeAnnotations": [
     {
+      "id": "isp-dns",
+      "position": {
+        "x": 500,
+        "y": 80
+      },
+      "icon": "server"
+    },
+    {
       "id": "r1",
       "position": {
-        "x": 400,
-        "y": 412.70954244769774
-      }
+        "x": 500,
+        "y": 220
+      },
+      "icon": "router"
     },
     {
       "id": "r2",
       "position": {
-        "x": 680,
-        "y": 412.70954244769774
+        "x": 320,
+        "y": 360
       },
-      "icon": "router",
-      "interfacePattern": "e1-{n}"
+      "icon": "router"
     },
     {
       "id": "r3",
       "position": {
-        "x": 520,
+        "x": 680,
+        "y": 360
+      },
+      "icon": "router"
+    },
+    {
+      "id": "ent-r1",
+      "position": {
+        "x": 320,
+        "y": 500
+      },
+      "icon": "router"
+    },
+    {
+      "id": "ent-sw",
+      "position": {
+        "x": 320,
         "y": 620
       },
-      "icon": "router",
-      "interfacePattern": "e1-{n}"
+      "icon": "switch"
+    },
+    {
+      "id": "ent-srv",
+      "position": {
+        "x": 220,
+        "y": 740
+      },
+      "icon": "server"
+    },
+    {
+      "id": "ent-pc1",
+      "position": {
+        "x": 420,
+        "y": 740
+      },
+      "icon": "client"
+    },
+    {
+      "id": "box-c4",
+      "position": {
+        "x": 680,
+        "y": 500
+      },
+      "icon": "router"
+    },
+    {
+      "id": "pc-c4",
+      "position": {
+        "x": 680,
+        "y": 660
+      },
+      "icon": "client"
     }
   ],
   "edgeAnnotations": [],
