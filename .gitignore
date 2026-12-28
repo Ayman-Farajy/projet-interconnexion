@@ -1,3 +1,6 @@
 clab-*/
 *.bak
 .projet.clab.yml.bak
+# Clés WireGuard générées à chaque déploiement
+vpn/*
+!vpn/.gitkeep
