@@ -1,5 +1,6 @@
 # Projet Interconnexion - Groupe R2 - AS 4
-# AS 4 (opérateur) + Entreprise 4 (LAN, DMZ, VPN) + Particulier C4
+# AS 4 (opérateur) + Entreprise 4 (LAN, DMZ, VPN, VoIP) + Particulier C4
+# Avant le premier déploiement : docker build -t as4-voip images/voip
 # Plage de l'AS : 120.0.64.0/20
 
 name: projet
@@ -97,6 +98,30 @@ topology:
       exec:
         - sh /init.sh
 
+    # Serveur téléphonique (Asterisk)
+    ent-voip:
+      kind: linux
+      image: as4-voip:latest
+      binds:
+        - scripts/ent-voip.sh:/init.sh:ro
+        - services/asterisk:/asterisk:ro
+      exec:
+        - sh /init.sh
+
+    # Téléphone du bureau (numéro 100)
+    ent-tel1:
+      kind: linux
+      image: as4-voip:latest
+      env:
+        TEL_NUMERO: "100"
+        TEL_MDP: "bureau-100"
+      binds:
+        - scripts/ent-tel1.sh:/init.sh:ro
+        - scripts/udhcpc.sh:/udhcpc.sh:ro
+        - scripts/tel.sh:/tel.sh:ro
+      exec:
+        - sh /init.sh
+
     # ================= Particulier C4 (box-like, sans configuration) =================
     # Box : adresse publique reçue de r3 par DHCP, NAT, serveur DHCP du LAN
     box-c4:
@@ -112,13 +137,18 @@ topology:
         - sh /init.sh
 
     # PC du particulier : obtient son IP par DHCP, client VPN de l'entreprise
+    # et téléphone du télétravailleur (numéro 101)
     pc-c4:
       kind: linux
-      image: wbitt/network-multitool:latest
+      image: as4-voip:latest
+      env:
+        TEL_NUMERO: "101"
+        TEL_MDP: "teletravail-101"
       binds:
         - scripts/pc-c4.sh:/init.sh:ro
         - scripts/udhcpc.sh:/udhcpc.sh:ro
         - scripts/vpn-c4.sh:/vpn.sh:ro
+        - scripts/tel.sh:/tel.sh:ro
         - vpn:/vpn:ro
       exec:
         - sh /init.sh
@@ -136,6 +166,8 @@ topology:
     - endpoints: ["ent-r1:eth2", "ent-sw:eth1"]
     - endpoints: ["ent-sw:eth2", "ent-srv:eth1"]
     - endpoints: ["ent-sw:eth3", "ent-pc1:eth1"]
+    - endpoints: ["ent-sw:eth4", "ent-voip:eth1"]
+    - endpoints: ["ent-sw:eth5", "ent-tel1:eth1"]
     # DMZ entreprise 192.168.30.0/24
     - endpoints: ["ent-r1:eth3", "ent-web:eth1"]
     # Accès particulier C4 (WAN)

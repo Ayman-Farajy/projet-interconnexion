@@ -93,6 +93,22 @@
         "y": 620
       },
       "icon": "server"
+    },
+    {
+      "id": "ent-voip",
+      "position": {
+        "x": 100,
+        "y": 620
+      },
+      "icon": "server"
+    },
+    {
+      "id": "ent-tel1",
+      "position": {
+        "x": 100,
+        "y": 740
+      },
+      "icon": "client"
     }
   ],
   "edgeAnnotations": [],

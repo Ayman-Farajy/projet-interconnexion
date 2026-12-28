@@ -16,9 +16,11 @@ case "$1" in
     cat /etc/resolv.conf > /etc/resolv.conf.fai
     echo "nameserver 192.168.10.10" > /etc/resolv.conf
     echo "VPN actif (192.168.40.2)"
+    tel start      # le serveur téléphonique n'est joignable que par le VPN
     ;;
   down)
     ip link show wg0 >/dev/null 2>&1 || { echo "VPN déjà arrêté"; exit 0; }
+    tel stop
     ip link del wg0
     cat /etc/resolv.conf.fai > /etc/resolv.conf
     echo "VPN arrêté"
